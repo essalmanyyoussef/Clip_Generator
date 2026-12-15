@@ -5,6 +5,7 @@ using System.Data;
 using System.Data.OleDb;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
@@ -502,11 +503,15 @@ new List<string>();
                         currentSection = line.Trim('[', ']');
                         currentModule = "";
 
-                        if (currentSection.StartsWith("Item"))
+                        if (currentSection.StartsWith(
+    "Item",
+    StringComparison.OrdinalIgnoreCase))
                         {
                             if (!items.ContainsKey(currentSection))
-                                items.Add(currentSection,
-                                          new Dictionary<string, string>());
+                                items.Add(
+                                    currentSection,
+                                    new Dictionary<string, string>(
+                                        StringComparer.OrdinalIgnoreCase));
                         }
 
                         continue;
@@ -515,7 +520,9 @@ new List<string>();
                     //-------------------------------------------------
                     // ITEMS
                     //-------------------------------------------------
-                    if (currentSection.StartsWith("Item"))
+                    if (currentSection.StartsWith(
+    "Item",
+    StringComparison.OrdinalIgnoreCase))
                     {
                         int pos = line.IndexOf('=');
 
@@ -531,7 +538,9 @@ new List<string>();
                     //-------------------------------------------------
                     // OPERATORS
                     //-------------------------------------------------
-                    else if (currentSection.StartsWith("Operator"))
+                    else if (currentSection.StartsWith(
+                        "Operator",
+                        StringComparison.OrdinalIgnoreCase))
                     {
                         Match m = Regex.Match(currentSection, @"Operator(\d+)");
 
@@ -554,7 +563,9 @@ new List<string>();
                     //-------------------------------------------------
                     // GROUPS
                     //-------------------------------------------------
-                    else if (currentSection.StartsWith("Group"))
+                    else if (currentSection.StartsWith(
+                        "Group",
+                        StringComparison.OrdinalIgnoreCase))
                     {
                         Match m = Regex.Match(currentSection, @"Group(\d+)");
 
@@ -577,7 +588,9 @@ new List<string>();
                     //-------------------------------------------------
                     // MODULES
                     //-------------------------------------------------
-                    else if (currentSection.StartsWith("Module"))
+                    else if (currentSection.StartsWith(
+                        "Module",
+                        StringComparison.OrdinalIgnoreCase))
                     {
                         if (line.StartsWith("Alias="))
                         {
@@ -977,7 +990,10 @@ new List<string>();
 
                 DataTable excelTable =
                     LoadExcelMatrix();
-
+                if (!ValidateBoardDefinitions(excelTable))
+                {
+                    return;
+                }
                 //-------------------------------------------------
                 // VALIDATION
                 //-------------------------------------------------
@@ -1028,6 +1044,7 @@ new List<string>();
                 new Dictionary<string, DataRow>();
             bool identificationDifferenceFound = false;
             bool operatorGroupDifferenceFound = false;
+            bool sequenceDifferenceFound = false;
 
             List<DataRow> operatorGroupRows =
                 new List<DataRow>();
@@ -1122,13 +1139,20 @@ new List<string>();
                 }
 
                 //----------------------------------------------------
-                // IDENTIFICATION CHECK
+                // SEQUENCE CHECK
                 //----------------------------------------------------
 
                 if (ctRow["Sequence"].ToString().Trim() !=
-                    excelRow["Sequence"].ToString().Trim()
-                    ||
-                    ctRow["TYPE"].ToString().Trim() !=
+                    excelRow["Sequence"].ToString().Trim())
+                {
+                    sequenceDifferenceFound = true;
+                }
+
+                //----------------------------------------------------
+                // IDENTIFICATION CHECK
+                //----------------------------------------------------
+
+                if (ctRow["TYPE"].ToString().Trim() !=
                     excelRow["TYPE"].ToString().Trim()
                     ||
                     ctRow["CLIP/CON NAME (HBS)"].ToString().Trim() !=
@@ -1186,6 +1210,71 @@ new List<string>();
                     }
                 }
             }
+
+            //----------------------------------------------------
+            // SEQUENCE QUESTION
+            //----------------------------------------------------
+
+            if (sequenceDifferenceFound)
+            {
+                DialogResult dr =
+                    MessageBox.Show(
+                        "Sequence changes have been detected."
+                        + Environment.NewLine +
+                        Environment.NewLine +
+                        "Do you want to update the sequence according to the Clip Matrix?",
+                        "Sequence Update",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                if (dr == DialogResult.Yes)
+                {
+                    foreach (DataRow excelRow in excelTable.Rows)
+                    {
+                        string key = GetClipKey(excelRow);
+
+                        if (!ctRows.ContainsKey(key))
+                            continue;
+
+                        DataRow ctRow = ctRows[key];
+
+                        ctRow["Sequence"] =
+                            excelRow["Sequence"];
+                    }
+
+                    //-----------------------------------------
+                    // SORT TABLE BY SEQUENCE
+                    //-----------------------------------------
+
+                    DataTable sortedTable =
+                        ctTable.AsEnumerable()
+                               .OrderBy(r => Convert.ToInt32(r["Sequence"]))
+                               .CopyToDataTable();
+
+                    ctTable.Clear();
+
+                    foreach (DataRow row in sortedTable.Rows)
+                    {
+                        ctTable.ImportRow(row);
+                    }
+
+                    //                DataTable sortedTable =
+                    //ctTable.AsEnumerable()
+                    //       .OrderBy(r => Convert.ToInt32(r["Sequence"]))
+                    //       .CopyToDataTable();
+
+                    //                dtgr.DataSource = sortedTable;
+
+
+                    RichTextBox1.AppendText(
+    "[SEQUENCE UPDATED]" +
+    Environment.NewLine +
+    "Sequence order updated according to the Clip Matrix." +
+    Environment.NewLine +
+    Environment.NewLine);
+                    dtgr.DataSource = ctTable;
+                }
+            }
             //----------------------------------------------------
             // IDENTIFICATION QUESTION
             //----------------------------------------------------
@@ -1240,17 +1329,69 @@ new List<string>();
 
                     DataRow ctRow = ctRows[key];
 
-                    details +=
-                        key +
-                        " | Operator : " +
-                        ctRow["operator"] +
-                        " -> " +
-                        excelRow["operator"] +
-                        " | Group : " +
-                        ctRow["group"] +
-                        " -> " +
-                        excelRow["group"] +
-                        Environment.NewLine;
+                    string line = key;
+
+                    string oldOperator =
+                        ctRow["operator"].ToString().Trim();
+
+                    string newOperator =
+                        excelRow["operator"].ToString().Trim();
+
+                    string oldGroup =
+                        ctRow["group"].ToString().Trim();
+
+                    string newGroup =
+                        excelRow["group"].ToString().Trim();
+
+                    if (oldOperator != newOperator)
+                    {
+                        if (string.IsNullOrEmpty(newOperator))
+                        {
+                            line +=
+                                " | Operator removed (" +
+                                oldOperator + ")";
+                        }
+                        else if (string.IsNullOrEmpty(oldOperator))
+                        {
+                            line +=
+                                " | Operator added (" +
+                                newOperator + ")";
+                        }
+                        else
+                        {
+                            line +=
+                                " | Operator changed (" +
+                                oldOperator +
+                                " -> " +
+                                newOperator + ")";
+                        }
+                    }
+
+                    if (oldGroup != newGroup)
+                    {
+                        if (string.IsNullOrEmpty(newGroup))
+                        {
+                            line +=
+                                " | Group removed (" +
+                                oldGroup + ")";
+                        }
+                        else if (string.IsNullOrEmpty(oldGroup))
+                        {
+                            line +=
+                                " | Group added (" +
+                                newGroup + ")";
+                        }
+                        else
+                        {
+                            line +=
+                                " | Group changed (" +
+                                oldGroup +
+                                " -> " +
+                                newGroup + ")";
+                        }
+                    }
+
+                    details += line + Environment.NewLine;
                 }
                 HashSet<string> currentOperators =
     new HashSet<string>();
@@ -1382,10 +1523,32 @@ new List<string>();
             if (RichTextBox1.TextLength == 0)
             {
                 RichTextBox1.AppendText(
-                "========== COMPARISON REPORT =========="
-                + Environment.NewLine +
-                Environment.NewLine);
+                    "========== COMPARISON REPORT =========="
+                    + Environment.NewLine +
+                    Environment.NewLine);
+
+                RichTextBox1.AppendText(
+                    "========== LEGEND =========="
+                    + Environment.NewLine +
+                    "Light Blue      : New Clip"
+                    + Environment.NewLine +
+                    "Light Sky Blue  : New Reference"
+                    + Environment.NewLine +
+                    "Light Coral     : Modified Reference"
+                    + Environment.NewLine +
+                    "Green           : Assignment Added"
+                    + Environment.NewLine +
+                    "Yellow          : Assignment Removed"
+                    + Environment.NewLine +
+                    "Orange          : Operator Updated"
+                    + Environment.NewLine +
+                    "Pink            : Group Updated"
+                    + Environment.NewLine +
+                    "============================"
+                    + Environment.NewLine +
+                    Environment.NewLine);
             }
+
             ModifiedModules.Clear();
             NewModules.Clear();
             Dictionary<string, int> ctClips =
@@ -2279,7 +2442,7 @@ new List<string>();
 
             if (dr == DialogResult.No)
                 return false;
-
+            
             dtgr.DataSource = null;
             dtgr.Rows.Clear();
             dtgr.Columns.Clear();
@@ -2301,5 +2464,137 @@ new List<string>();
             return true;
         }
 
+        private bool ValidateBoardDefinitions(DataTable excelTable)
+        {
+            List<string> errors =
+                new List<string>();
+
+            HashSet<string> usedPoints =
+                new HashSet<string>();
+
+            int rowNumber = 2; // Excel starts at row 2
+
+            foreach (DataRow row in excelTable.Rows)
+            {
+                string clipName =
+                    row["TYPE"].ToString().Trim() + " " +
+                    row["CLIP/CON NAME (HBS)"].ToString().Trim();
+
+                int slotA;
+                int bitA;
+                int slotB;
+                int bitB;
+
+                //--------------------------------------------------
+                // CONVERSION CHECK
+                //--------------------------------------------------
+
+                if (!int.TryParse(row["nSlotA"].ToString(), out slotA) ||
+                    !int.TryParse(row["nBitA"].ToString(), out bitA) ||
+                    !int.TryParse(row["nSlotB"].ToString(), out slotB) ||
+                    !int.TryParse(row["nBitB"].ToString(), out bitB))
+                {
+                    errors.Add(
+                        $"Row {rowNumber} ({clipName}) : Invalid board definition values.");
+
+                    rowNumber++;
+                    continue;
+                }
+
+                //--------------------------------------------------
+                // RULE 1
+                // A and B cannot be identical
+                //--------------------------------------------------
+
+                if (slotA == slotB &&
+                    bitA == bitB)
+                {
+                    errors.Add(
+                        $"Row {rowNumber} ({clipName}) : nSlotA/nBitA cannot equal nSlotB/nBitB ({slotA},{bitA}).");
+                }
+
+                //--------------------------------------------------
+                // RULE 2
+                // Bit range 0-63
+                //--------------------------------------------------
+
+                if (bitA < 0 || bitA > 63)
+                {
+                    errors.Add(
+                        $"Row {rowNumber} ({clipName}) : nBitA = {bitA} is outside the allowed range (0-63).");
+                }
+
+                if (bitB < 0 || bitB > 63)
+                {
+                    errors.Add(
+                        $"Row {rowNumber} ({clipName}) : nBitB = {bitB} is outside the allowed range (0-63).");
+                }
+
+                //--------------------------------------------------
+                // RULE 3
+                // Test point uniqueness
+                //--------------------------------------------------
+
+                string pointA =
+                    slotA + "|" + bitA;
+
+                string pointB =
+                    slotB + "|" + bitB;
+
+                if (usedPoints.Contains(pointA))
+                {
+                    errors.Add(
+                        $"Row {rowNumber} ({clipName}) : Duplicate test point detected ({slotA},{bitA}).");
+                }
+                else
+                {
+                    usedPoints.Add(pointA);
+                }
+
+                if (usedPoints.Contains(pointB))
+                {
+                    errors.Add(
+                        $"Row {rowNumber} ({clipName}) : Duplicate test point detected ({slotB},{bitB}).");
+                }
+                else
+                {
+                    usedPoints.Add(pointB);
+                }
+
+                rowNumber++;
+            }
+
+            //--------------------------------------------------
+            // DISPLAY ALL ERRORS TOGETHER
+            //--------------------------------------------------
+
+            if (errors.Count > 0)
+            {
+                StringBuilder sb =
+                    new StringBuilder();
+
+                sb.AppendLine(
+                    "The Clip Matrix contains validation errors.");
+                sb.AppendLine();
+                sb.AppendLine(
+                    "Please correct the following issues:");
+                sb.AppendLine();
+
+                foreach (string error in errors)
+                {
+                    sb.AppendLine("- " + error);
+                }
+
+                MessageBox.Show(
+                    sb.ToString(),
+                    "Clip Matrix Validation",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
+                return false;
+            }
+
+            return true;
+        }
     }
 }

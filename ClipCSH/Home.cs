@@ -88,7 +88,7 @@ namespace ClipCSH
                 // Optional: ignore errors
             }
         }
-        private const string TOOL_VERSION = "4.0.0";
+        private const string TOOL_VERSION = "4.0.2";
         private void Home_Load(object sender, EventArgs e)
         {
             this.Text = "Home // SEWS-E // Central Test Engineering // Clip Generator DEMO - V"+TOOL_VERSION;
