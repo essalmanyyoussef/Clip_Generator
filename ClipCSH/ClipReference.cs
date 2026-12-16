@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using System.Drawing;
 
 namespace ClipCSH
 {
@@ -40,7 +41,148 @@ new List<string>();
         public ClipReference()
         {
             InitializeComponent();
+ ApplyCompactLook();
         }
+
+// COMPACT-LOOK-V1 
+// Visual only: colours, fonts, borders and the legend card. No logic here. 
+private GroupBox gbLegend; 
+
+private void ApplyCompactLook() 
+{ 
+Color formBack = Color.FromArgb(239, 239, 239); 
+Color textColor = Color.FromArgb(70, 70, 70); 
+Color strong = Color.FromArgb(25, 25, 25); 
+Color btnFace = Color.FromArgb(232, 232, 232); 
+Color btnEdge = Color.FromArgb(198, 198, 198); 
+Color dark = Color.FromArgb(35, 35, 35); 
+
+this.BackColor = formBack; 
+GroupBox1.BackColor = formBack; 
+GroupBox1.ForeColor = textColor; 
+
+foreach (Control c in GroupBox1.Controls) 
+{ 
+c.BackColor = formBack; 
+c.ForeColor = textColor; 
+
+if (c is TextBox) 
+{ 
+TextBox tb = (TextBox)c; 
+tb.BackColor = Color.White; 
+tb.ForeColor = strong; 
+tb.BorderStyle = BorderStyle.FixedSingle; 
+tb.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+} 
+else if (c is Button) 
+{ 
+Button b = (Button)c; 
+b.FlatStyle = FlatStyle.Flat; 
+b.FlatAppearance.BorderSize = 1; 
+b.FlatAppearance.BorderColor = btnEdge; 
+b.FlatAppearance.MouseOverBackColor = Color.FromArgb(240, 240, 240); 
+b.BackColor = btnFace; 
+b.ForeColor = Color.FromArgb(35, 35, 35); 
+b.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+} 
+else if (c is Label || c is CheckBox || c is RadioButton) 
+{ 
+c.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+} 
+} 
+
+label8.Font = new Font("Segoe UI", 12F, FontStyle.Bold); 
+label8.ForeColor = Color.FromArgb(190, 60, 60); 
+Label4.ForeColor = strong; 
+
+StylePrimaryButton(Button3, dark); 
+StylePrimaryButton(btn_ct_update, dark); 
+
+dtgr.EnableHeadersVisualStyles = false; 
+dtgr.RowTemplate.Height = 20; 
+dtgr.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing; 
+dtgr.ColumnHeadersHeight = 30; 
+dtgr.GridColor = Color.FromArgb(226, 226, 226); 
+dtgr.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal; 
+dtgr.BorderStyle = BorderStyle.None; 
+dtgr.BackgroundColor = Color.White; 
+
+dtgr.DefaultCellStyle.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+dtgr.DefaultCellStyle.BackColor = Color.White; 
+dtgr.DefaultCellStyle.ForeColor = Color.FromArgb(30, 30, 30); 
+dtgr.DefaultCellStyle.SelectionBackColor = Color.FromArgb(214, 222, 230); 
+dtgr.DefaultCellStyle.SelectionForeColor = Color.FromArgb(20, 20, 20); 
+
+dtgr.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(51, 51, 51); 
+dtgr.ColumnHeadersDefaultCellStyle.ForeColor = Color.White; 
+dtgr.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(51, 51, 51); 
+dtgr.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White; 
+dtgr.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold); 
+
+dtgr.RowHeadersDefaultCellStyle.BackColor = Color.FromArgb(235, 235, 235); 
+dtgr.RowHeadersDefaultCellStyle.ForeColor = Color.FromArgb(60, 60, 60); 
+dtgr.RowHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+
+Panel1.BackColor = formBack; 
+Panel1.BorderStyle = BorderStyle.None; 
+
+BuildLegend(); 
+} 
+
+private void StylePrimaryButton(Button b, Color face) 
+{ 
+b.FlatStyle = FlatStyle.Flat; 
+b.FlatAppearance.BorderSize = 0; 
+b.BackColor = face; 
+b.ForeColor = Color.White; 
+b.Font = new Font("Segoe UI", 11F, FontStyle.Bold); 
+} 
+
+private void BuildLegend() 
+{ 
+if (gbLegend != null) 
+{ 
+return; 
+} 
+
+gbLegend = new GroupBox(); 
+gbLegend.Name = "gbLegend"; 
+gbLegend.Text = "Colors"; 
+gbLegend.Location = new Point(968, 20); 
+gbLegend.Size = new Size(116, 128); 
+gbLegend.BackColor = Color.FromArgb(250, 250, 250); 
+gbLegend.ForeColor = Color.FromArgb(55, 55, 55); 
+gbLegend.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+
+AddLegendRow(0, "New clip", Color.LightBlue); 
+AddLegendRow(1, "New module", Color.LightSkyBlue); 
+AddLegendRow(2, "Modified module", Color.LightCoral); 
+AddLegendRow(3, "X added", Color.LightGreen); 
+AddLegendRow(4, "X removed", Color.Yellow); 
+AddLegendRow(5, "Operator changed", Color.Orange); 
+AddLegendRow(6, "Group changed", Color.LightPink); 
+
+this.Controls.Add(gbLegend); 
+gbLegend.BringToFront(); 
+} 
+
+private void AddLegendRow(int index, string caption, Color color) 
+{ 
+Label swatch = new Label(); 
+swatch.Location = new Point(5, 17 + index * 13); 
+swatch.Size = new Size(10, 9); 
+swatch.BackColor = color; 
+swatch.BorderStyle = BorderStyle.FixedSingle; 
+gbLegend.Controls.Add(swatch); 
+
+Label name = new Label(); 
+name.AutoSize = true; 
+name.Location = new Point(19, 14 + index * 13); 
+name.Text = caption; 
+name.ForeColor = gbLegend.ForeColor; 
+name.Font = gbLegend.Font; 
+gbLegend.Controls.Add(name); 
+} 
 
         private void ClipReference_Load(object sender, EventArgs e)
         {
