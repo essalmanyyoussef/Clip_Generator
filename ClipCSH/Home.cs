@@ -109,7 +109,8 @@ namespace ClipCSH
             // Optional: keep old file logging if still needed
             WriteLogs();
 
-            DateTime targetDate = new DateTime(2026, 12, 31);
+            // KILL-DATE-V1: the demo lock moved from 31/12/2026 to 15/02/2027.
+            DateTime targetDate = new DateTime(2027, 2, 15);
 
             // Use UTC for consistency across machines
             DateTime currentDate = DateTime.UtcNow;

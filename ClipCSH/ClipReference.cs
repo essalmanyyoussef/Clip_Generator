@@ -42,6 +42,7 @@ new List<string>();
         {
             InitializeComponent();
  ApplyCompactLook();
+ BuildReferenceLegend();
         }
 
 // SLATE-PALETTE-V1 
@@ -62,6 +63,9 @@ public static readonly Color XAdded = Color.FromArgb(198, 226, 190);
 public static readonly Color XRemoved = Color.FromArgb(243, 205, 205); 
 public static readonly Color OperatorChanged = Color.FromArgb(250, 222, 186); 
 public static readonly Color GroupChanged = Color.FromArgb(222, 210, 235); 
+public static readonly Color ReferenceUnchanged = Color.FromArgb(47, 107, 79); 
+public static readonly Color ReferenceChanged = Color.FromArgb(169, 96, 31); 
+public static readonly Color ReferenceNew = Color.FromArgb(47, 92, 138); 
 } 
 
 // COMPACT-LOOK-V1 
@@ -3366,3 +3370,104 @@ catch
 } 
 } 
 }
+
+// REF-COLOURS-V1 
+// The reference list at the right carries the state of each reference: unchanged, 
+// changed, or new. The table itself is not touched. 
+namespace ClipCSH 
+{ 
+public partial class ClipReference 
+{ 
+private GroupBox gbReferences; 
+
+private void BuildReferenceLegend() 
+{ 
+ListBox1.DrawMode = DrawMode.OwnerDrawFixed; 
+ListBox1.DrawItem -= new DrawItemEventHandler(ListBox1_DrawItem); 
+ListBox1.DrawItem += new DrawItemEventHandler(ListBox1_DrawItem); 
+
+if (gbReferences != null) 
+return; 
+
+gbReferences = new GroupBox(); 
+gbReferences.Name = "gbReferences"; 
+gbReferences.Text = "References"; 
+gbReferences.Location = new Point(825, 20); 
+gbReferences.Size = new Size(140, 72); 
+gbReferences.BackColor = Color.FromArgb(250, 250, 250); 
+gbReferences.ForeColor = Color.FromArgb(55, 55, 55); 
+gbReferences.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+
+AddReferenceRow(0, "Unchanged", ClipPalette.ReferenceUnchanged); 
+AddReferenceRow(1, "Changed", ClipPalette.ReferenceChanged); 
+AddReferenceRow(2, "New", ClipPalette.ReferenceNew); 
+
+this.Controls.Add(gbReferences); 
+gbReferences.BringToFront(); 
+} 
+
+private void AddReferenceRow(int index, string caption, Color colour) 
+{ 
+Label swatch = new Label(); 
+swatch.Location = new Point(5, 17 + index * 13); 
+swatch.Size = new Size(10, 9); 
+swatch.BackColor = colour; 
+swatch.BorderStyle = BorderStyle.FixedSingle; 
+gbReferences.Controls.Add(swatch); 
+
+Label name = new Label(); 
+name.AutoSize = true; 
+name.Location = new Point(19, 14 + index * 13); 
+name.Text = caption; 
+name.ForeColor = gbReferences.ForeColor; 
+name.Font = gbReferences.Font; 
+gbReferences.Controls.Add(name); 
+} 
+
+// ** = was validated and changed, * = new and never validated, 
+// a single - is the old marker for the same thing as *, no marker = unchanged. 
+private static Color ReferenceStateColour(string alias) 
+{ 
+string text = (alias ?? "").Trim(); 
+
+if (text.StartsWith("**")) 
+return ClipPalette.ReferenceChanged; 
+
+if (text.StartsWith("*")) 
+return ClipPalette.ReferenceNew; 
+
+if (text.StartsWith("-")) 
+return ClipPalette.ReferenceNew; 
+
+return ClipPalette.ReferenceUnchanged; 
+} 
+
+private void ListBox1_DrawItem(object sender, DrawItemEventArgs e) 
+{ 
+if (e.Index < 0) 
+return; 
+
+string text = Convert.ToString(ListBox1.Items[e.Index]); 
+
+bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected; 
+Color back = selected ? SystemColors.Highlight : ListBox1.BackColor; 
+Color fore = selected ? SystemColors.HighlightText : ReferenceStateColour(text); 
+
+using (SolidBrush fill = new SolidBrush(back)) 
+{ 
+e.Graphics.FillRectangle(fill, e.Bounds); 
+} 
+
+TextRenderer.DrawText( 
+e.Graphics, 
+text, 
+ListBox1.Font, 
+e.Bounds, 
+fore, 
+TextFormatFlags.Left | TextFormatFlags.VerticalCenter); 
+
+if ((e.State & DrawItemState.Focus) == DrawItemState.Focus) 
+e.DrawFocusRectangle(); 
+} 
+} 
+} 
