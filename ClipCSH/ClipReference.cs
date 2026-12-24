@@ -44,6 +44,26 @@ new List<string>();
  ApplyCompactLook();
         }
 
+// SLATE-PALETTE-V1 
+// Every colour the grid, the legend and the highlights use, in one place. 
+internal static class ClipPalette 
+{ 
+public static readonly Color Key = Color.FromArgb(46, 65, 82); 
+public static readonly Color GridLine = Color.FromArgb(219, 225, 231); 
+public static readonly Color RowHeader = Color.FromArgb(243, 246, 248); 
+public static readonly Color SelectionBack = Color.FromArgb(220, 231, 240); 
+public static readonly Color SelectionFore = Color.FromArgb(20, 20, 20); 
+public static readonly Color Hover = Color.FromArgb(241, 245, 248); 
+public static readonly Color NewClip = Color.FromArgb(219, 233, 245); 
+public static readonly Color NewModule = Color.FromArgb(206, 228, 242); 
+public static readonly Color NewModuleHeader = Color.FromArgb(183, 210, 231); 
+public static readonly Color ModifiedModule = Color.FromArgb(240, 229, 205); 
+public static readonly Color XAdded = Color.FromArgb(198, 226, 190); 
+public static readonly Color XRemoved = Color.FromArgb(243, 205, 205); 
+public static readonly Color OperatorChanged = Color.FromArgb(250, 222, 186); 
+public static readonly Color GroupChanged = Color.FromArgb(222, 210, 235); 
+} 
+
 // COMPACT-LOOK-V1 
 // Visual only: colours, fonts, borders and the legend card. No logic here. 
 private GroupBox gbLegend; 
@@ -80,7 +100,7 @@ Button b = (Button)c;
 b.FlatStyle = FlatStyle.Flat; 
 b.FlatAppearance.BorderSize = 1; 
 b.FlatAppearance.BorderColor = btnEdge; 
-b.FlatAppearance.MouseOverBackColor = Color.FromArgb(240, 240, 240); 
+b.FlatAppearance.MouseOverBackColor = ClipPalette.Hover; 
 b.BackColor = btnFace; 
 b.ForeColor = Color.FromArgb(35, 35, 35); 
 b.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
@@ -102,7 +122,7 @@ dtgr.EnableHeadersVisualStyles = false;
 dtgr.RowTemplate.Height = 20; 
 dtgr.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing; 
 dtgr.ColumnHeadersHeight = 30; 
-dtgr.GridColor = Color.FromArgb(226, 226, 226); 
+dtgr.GridColor = ClipPalette.GridLine; 
 dtgr.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal; 
 dtgr.BorderStyle = BorderStyle.None; 
 dtgr.BackgroundColor = Color.White; 
@@ -110,16 +130,16 @@ dtgr.BackgroundColor = Color.White;
 dtgr.DefaultCellStyle.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
 dtgr.DefaultCellStyle.BackColor = Color.White; 
 dtgr.DefaultCellStyle.ForeColor = Color.FromArgb(30, 30, 30); 
-dtgr.DefaultCellStyle.SelectionBackColor = Color.FromArgb(214, 222, 230); 
-dtgr.DefaultCellStyle.SelectionForeColor = Color.FromArgb(20, 20, 20); 
+dtgr.DefaultCellStyle.SelectionBackColor = ClipPalette.SelectionBack; 
+dtgr.DefaultCellStyle.SelectionForeColor = ClipPalette.SelectionFore; 
 
-dtgr.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(51, 51, 51); 
+dtgr.ColumnHeadersDefaultCellStyle.BackColor = ClipPalette.Key; 
 dtgr.ColumnHeadersDefaultCellStyle.ForeColor = Color.White; 
-dtgr.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(51, 51, 51); 
+dtgr.ColumnHeadersDefaultCellStyle.SelectionBackColor = ClipPalette.Key; 
 dtgr.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White; 
 dtgr.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold); 
 
-dtgr.RowHeadersDefaultCellStyle.BackColor = Color.FromArgb(235, 235, 235); 
+dtgr.RowHeadersDefaultCellStyle.BackColor = ClipPalette.RowHeader; 
 dtgr.RowHeadersDefaultCellStyle.ForeColor = Color.FromArgb(60, 60, 60); 
 dtgr.RowHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
 
@@ -135,6 +155,9 @@ b.FlatStyle = FlatStyle.Flat;
 b.FlatAppearance.BorderSize = 0; 
 b.BackColor = face; 
 b.ForeColor = Color.White; 
+// HOVER-FIX-V1: keep the label readable while the pointer is on the button.
+b.FlatAppearance.MouseOverBackColor = Color.FromArgb(60, 60, 60);
+b.FlatAppearance.MouseDownBackColor = Color.FromArgb(20, 20, 20);
 b.Font = new Font("Segoe UI", 11F, FontStyle.Bold); 
 } 
 
@@ -154,13 +177,13 @@ gbLegend.BackColor = Color.FromArgb(250, 250, 250);
 gbLegend.ForeColor = Color.FromArgb(55, 55, 55); 
 gbLegend.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
 
-AddLegendRow(0, "New clip", Color.LightBlue); 
-AddLegendRow(1, "New module", Color.LightSkyBlue); 
-AddLegendRow(2, "Modified module", Color.LightCoral); 
-AddLegendRow(3, "X added", Color.LightGreen); 
-AddLegendRow(4, "X removed", Color.Yellow); 
-AddLegendRow(5, "Operator changed", Color.Orange); 
-AddLegendRow(6, "Group changed", Color.LightPink); 
+AddLegendRow(0, "New clip", ClipPalette.NewClip); 
+AddLegendRow(1, "New module", ClipPalette.NewModule); 
+AddLegendRow(2, "Modified module", ClipPalette.ModifiedModule); 
+AddLegendRow(3, "X added", ClipPalette.XAdded); 
+AddLegendRow(4, "X removed", ClipPalette.XRemoved); 
+AddLegendRow(5, "Operator changed", ClipPalette.OperatorChanged); 
+AddLegendRow(6, "Group changed", ClipPalette.GroupChanged); 
 
 this.Controls.Add(gbLegend); 
 gbLegend.BringToFront(); 
@@ -226,7 +249,7 @@ gbLegend.Controls.Add(name);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error: " + ex.Message);
+                ErrorReporter.Show(this, ex);
             }
         }
 
@@ -284,7 +307,7 @@ gbLegend.Controls.Add(name);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ErrorReporter.Show(this, ex);
             }
         }
 
@@ -502,7 +525,7 @@ gbLegend.Controls.Add(name);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ErrorReporter.Show(this, ex);
             }
         }
 
@@ -591,7 +614,7 @@ gbLegend.Controls.Add(name);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ErrorReporter.Show(this, ex);
             }
         }
 
@@ -935,7 +958,7 @@ gbLegend.Controls.Add(name);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ErrorReporter.Show(this, ex);
             }
         }
 
@@ -1160,7 +1183,7 @@ gbLegend.Controls.Add(name);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ErrorReporter.Show(this, ex);
             }
         }
         private int AddClip(
@@ -1228,7 +1251,12 @@ gbLegend.Controls.Add(name);
                     continue;
                 }
 
-                DataRow ctRow = ctRows[key];
+                DataRow ctRow = FindLiveRow(ctRows, key);
+
+                if (ctRow == null)
+                {
+                 continue;
+                }
 
                 //----------------------------------------------------
                 // SEWS-PN CHECK
@@ -1378,7 +1406,12 @@ gbLegend.Controls.Add(name);
                         if (!ctRows.ContainsKey(key))
                             continue;
 
-                        DataRow ctRow = ctRows[key];
+                        DataRow ctRow = FindLiveRow(ctRows, key);
+
+                        if (ctRow == null)
+                        {
+                         continue;
+                        }
 
                         ctRow["Sequence"] =
                             excelRow["Sequence"];
@@ -1392,6 +1425,13 @@ gbLegend.Controls.Add(name);
                         ctTable.AsEnumerable()
                                .OrderBy(r => Convert.ToInt32(r["Sequence"]))
                                .CopyToDataTable();
+
+                    // GRID-SETTLE-V1: nothing may be in edit mode when the bound table
+                    // is emptied, and the rows it holds are detached by Clear().
+                    if (dtgr.IsCurrentCellInEditMode)
+                    {
+                     dtgr.CancelEdit();
+                    }
 
                     ctTable.Clear();
 
@@ -1415,6 +1455,20 @@ gbLegend.Controls.Add(name);
     Environment.NewLine +
     Environment.NewLine);
                     dtgr.DataSource = ctTable;
+
+                    // GRID-SETTLE-V1: ctTable was cleared and refilled above, so every
+                    // row held in ctRows is detached. Rebuild the index from the table.
+                    ctRows.Clear();
+
+                    foreach (DataRow liveRow in ctTable.Rows)
+                    {
+                     string liveKey = GetClipKey(liveRow);
+
+                     if (!ctRows.ContainsKey(liveKey))
+                     ctRows.Add(liveKey, liveRow);
+                    }
+
+                    SettleGrid();
                 }
             }
             //----------------------------------------------------
@@ -1443,7 +1497,12 @@ gbLegend.Controls.Add(name);
                         if (!ctRows.ContainsKey(key))
                             continue;
 
-                        DataRow ctRow = ctRows[key];
+                        DataRow ctRow = FindLiveRow(ctRows, key);
+
+                        if (ctRow == null)
+                        {
+                         continue;
+                        }
 
                         ctRow["Sequence"] =
                             excelRow["Sequence"];
@@ -1469,7 +1528,12 @@ gbLegend.Controls.Add(name);
                 {
                     string key = GetClipKey(excelRow);
 
-                    DataRow ctRow = ctRows[key];
+                    DataRow ctRow = FindLiveRow(ctRows, key);
+
+                    if (ctRow == null)
+                    {
+                     continue;
+                    }
 
                     string line = key;
 
@@ -1581,7 +1645,12 @@ gbLegend.Controls.Add(name);
                     {
                         string key = GetClipKey(excelRow);
 
-                        DataRow ctRow = ctRows[key];
+                        DataRow ctRow = FindLiveRow(ctRows, key);
+
+                        if (ctRow == null)
+                        {
+                         continue;
+                        }
 
                         string oldOperator =
     ctRow["operator"].ToString();
@@ -1615,7 +1684,7 @@ gbLegend.Controls.Add(name);
 
                             ModifiedCells[
                             rowIndex.ToString() + "|operator"]
-                            = System.Drawing.Color.Orange;
+                            = ClipPalette.OperatorChanged;
                         }
 
                         if (oldGroup != newGroup)
@@ -1638,7 +1707,7 @@ gbLegend.Controls.Add(name);
 
                             ModifiedCells[
                             rowIndex.ToString() + "|group"]
-                            = System.Drawing.Color.LightPink;
+                            = ClipPalette.GroupChanged;
                         }
 
                         ctRow["operator"] =
@@ -1867,7 +1936,7 @@ gbLegend.Controls.Add(name);
                             ctModule;
 
                         ModifiedCells[key] =
-                            System.Drawing.Color.LightGreen;
+                            ClipPalette.XAdded;
 
                         NewXCount++;
 
@@ -1904,7 +1973,7 @@ gbLegend.Controls.Add(name);
                             ctModule;
 
                         ModifiedCells[key] =
-                            System.Drawing.Color.Yellow;
+                            ClipPalette.XRemoved;
 
                         RemovedXCount++;
 
@@ -1933,16 +2002,15 @@ gbLegend.Controls.Add(name);
             //------------------------------------------------
 
             dtgr.DataSource = ctTable;
+            SettleGrid();
 
             foreach (string module in NewModules)
             {
                 if (dtgr.Columns.Contains(module))
                 {
-                    dtgr.Columns[module].DefaultCellStyle.BackColor =
-                        System.Drawing.Color.LightSkyBlue;
+                    dtgr.Columns[module].DefaultCellStyle.BackColor = ClipPalette.NewModule;
 
-                    dtgr.Columns[module].HeaderCell.Style.BackColor =
-                        System.Drawing.Color.LightSkyBlue;
+                    dtgr.Columns[module].HeaderCell.Style.BackColor = ClipPalette.NewModuleHeader;
                 }
             }
 
@@ -1952,9 +2020,7 @@ gbLegend.Controls.Add(name);
 
             foreach (int rowIndex in newRows)
             {
-                dtgr.Rows[rowIndex]
-                    .DefaultCellStyle.BackColor =
-                    System.Drawing.Color.LightBlue;
+                dtgr.Rows[rowIndex].DefaultCellStyle.BackColor = ClipPalette.NewClip;
             }
 
             //------------------------------------------------
@@ -1968,9 +2034,7 @@ gbLegend.Controls.Add(name);
 
                 if (dtgr.Columns.Contains(module))
                 {
-                    dtgr.Columns[module]
-                        .DefaultCellStyle.BackColor =
-                        System.Drawing.Color.LightCoral;
+                    dtgr.Columns[module].DefaultCellStyle.BackColor = ClipPalette.ModifiedModule;
                 }
             }
 
@@ -2085,12 +2149,393 @@ gbLegend.Controls.Add(name);
             btn_ct_update.Visible = false;
         }
 
-        private void checkBox1_CheckedChanged(object sender, EventArgs e)
-        {
-            if (checkBox1.Checked == true)
-                RichTextBox1.Visible = true;
-            else RichTextBox1.Visible = false;
-        }
+// CHANGES-PANE-V1 
+// Display Changes: the grid stays visible and the change list sits in a pane on the right. 
+// Plain sentences, one coloured square per line, a summary line at the top. Visual only. 
+private Panel pnlChanges; 
+private Panel pnlChangesBody; 
+private Label lblChangesSummary; 
+private int[] changesModuleMinWidths; 
+private bool changesEventsHooked; 
+private const int ChangesPaneWidth = 320; 
+
+private class ChangeEntry 
+{ 
+public string Tag = ""; 
+public string Clip = ""; 
+public string Reference = ""; 
+public string OldValue = ""; 
+public string NewValue = ""; 
+} 
+
+private void ShowChangesPane(bool show) 
+{ 
+if (show) 
+{ 
+EnsureChangesPane(); 
+pnlChanges.Visible = true; 
+LayoutChangesPane(); 
+FillChangesPane(); 
+} 
+else if (pnlChanges != null) 
+{ 
+pnlChanges.Visible = false; 
+RestoreGridLayout(); 
+} 
+} 
+
+private void EnsureChangesPane() 
+{ 
+if (pnlChanges != null) 
+return; 
+
+pnlChanges = new Panel(); 
+pnlChanges.Name = "pnlChanges"; 
+pnlChanges.BackColor = Color.White; 
+pnlChanges.BorderStyle = BorderStyle.FixedSingle; 
+pnlChanges.Visible = false; 
+
+Label title = new Label(); 
+title.Text = "Changes"; 
+title.Font = new Font("Segoe UI", 9F, FontStyle.Bold); 
+title.ForeColor = Color.FromArgb(25, 25, 25); 
+title.AutoSize = false; 
+title.Location = new Point(9, 7); 
+title.Size = new Size(ChangesPaneWidth - 24, 18); 
+pnlChanges.Controls.Add(title); 
+
+lblChangesSummary = new Label(); 
+lblChangesSummary.AutoSize = false; 
+lblChangesSummary.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+lblChangesSummary.ForeColor = Color.FromArgb(110, 110, 110); 
+lblChangesSummary.Location = new Point(9, 26); 
+lblChangesSummary.Size = new Size(ChangesPaneWidth - 24, 44); 
+pnlChanges.Controls.Add(lblChangesSummary); 
+
+pnlChangesBody = new Panel(); 
+pnlChangesBody.BackColor = Color.White; 
+pnlChangesBody.AutoScroll = true; 
+pnlChangesBody.Location = new Point(0, 76); 
+pnlChangesBody.Size = new Size(ChangesPaneWidth - 6, 200); 
+pnlChangesBody.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; 
+pnlChanges.Controls.Add(pnlChangesBody); 
+
+Panel1.Controls.Add(pnlChanges); 
+pnlChanges.BringToFront(); 
+
+if (!changesEventsHooked) 
+{ 
+Panel1.SizeChanged += Panel1_SizeChanged; 
+RichTextBox1.TextChanged += RichTextBox1_TextChanged; 
+changesEventsHooked = true; 
+} 
+} 
+
+private void Panel1_SizeChanged(object sender, EventArgs e) 
+{ 
+if (pnlChanges != null && pnlChanges.Visible) 
+LayoutChangesPane(); 
+} 
+
+private void RichTextBox1_TextChanged(object sender, EventArgs e) 
+{ 
+if (pnlChanges != null && pnlChanges.Visible) 
+FillChangesPane(); 
+} 
+
+private void LayoutChangesPane() 
+{ 
+int w = Panel1.ClientSize.Width; 
+int h = Panel1.ClientSize.Height; 
+if (w < 320 || h < 120) 
+return; 
+
+int pane = ChangesPaneWidth; 
+if (pane > w / 2) 
+pane = w / 2; 
+
+if (dtgr.Dock != DockStyle.None) 
+{ 
+dtgr.Dock = DockStyle.None; 
+changesModuleMinWidths = new int[dtgr.Columns.Count]; 
+for (int i = 0; i < dtgr.Columns.Count; i++) 
+{ 
+changesModuleMinWidths[i] = dtgr.Columns[i].MinimumWidth; 
+if (i >= ModulesStartIndex) 
+dtgr.Columns[i].MinimumWidth = 64; 
+} 
+} 
+
+dtgr.Bounds = new Rectangle(0, 0, w - pane - 6, h); 
+pnlChanges.Bounds = new Rectangle(w - pane, 0, pane, h); 
+pnlChangesBody.Size = new Size(pane - 6, h - 80); 
+} 
+
+private void RestoreGridLayout() 
+{ 
+if (changesModuleMinWidths != null) 
+{ 
+int n = dtgr.Columns.Count; 
+if (changesModuleMinWidths.Length < n) 
+n = changesModuleMinWidths.Length; 
+for (int i = 0; i < n; i++) 
+dtgr.Columns[i].MinimumWidth = changesModuleMinWidths[i]; 
+changesModuleMinWidths = null; 
+} 
+dtgr.Dock = DockStyle.Fill; 
+} 
+
+private List<ChangeEntry> ReadChangeEntries() 
+{ 
+List<ChangeEntry> list = new List<ChangeEntry>(); 
+string[] lines = RichTextBox1.Text.Replace("\r\n", "\n").Split(Convert.ToChar(10)); 
+ChangeEntry current = null; 
+for (int i = 0; i < lines.Length; i++) 
+{ 
+string line = lines[i].Trim(); 
+if (line.Length == 0) 
+continue; 
+if (line.StartsWith("[") && line.EndsWith("]")) 
+{ 
+current = new ChangeEntry(); 
+current.Tag = line; 
+list.Add(current); 
+continue; 
+} 
+if (current == null) 
+continue; 
+int colon = line.IndexOf(':'); 
+if (colon < 0) 
+continue; 
+string name = line.Substring(0, colon).Trim(); 
+string value = line.Substring(colon + 1).Trim(); 
+if (name == "Clip") 
+current.Clip = value; 
+else if (name == "Reference") 
+current.Reference = value; 
+else if (name == "Old Operator" || name == "Old Group") 
+current.OldValue = value; 
+else if (name == "New Operator" || name == "New Group") 
+current.NewValue = value; 
+else if (name == "Operator") 
+current.NewValue = value; 
+} 
+return list; 
+} 
+
+private static string PlainModule(string value) 
+{ 
+string m = (value == null ? "" : value.Trim()); 
+while (m.Length > 0 && (m.StartsWith("-") || m.StartsWith("~"))) 
+m = m.Substring(1).Trim(); 
+return m; 
+} 
+
+private static string PlainValue(string value) 
+{ 
+string v = (value == null ? "" : value.Trim()); 
+if (v.Length == 0 || v == "Empty" || v == "-Empty") 
+return "none"; 
+return v; 
+} 
+
+private static string CountText(int n, string one, string many) 
+{ 
+return n + " " + (n == 1 ? one : many); 
+} 
+
+private Color LegendColour(string caption, Color fallback) 
+{ 
+if (gbLegend == null) 
+return fallback; 
+
+foreach (Control candidate in gbLegend.Controls) 
+{ 
+Label swatch = candidate as Label; 
+if (swatch == null || swatch.Width != 10 || swatch.Height != 9) 
+continue; 
+
+foreach (Control other in gbLegend.Controls) 
+{ 
+Label name = other as Label; 
+if (name == null || name == swatch) 
+continue; 
+if (name.Text != caption) 
+continue; 
+if (Math.Abs(name.Top - swatch.Top) > 4) 
+continue; 
+return swatch.BackColor; 
+} 
+} 
+return fallback; 
+} 
+
+private void ClearChangesBody() 
+{ 
+while (pnlChangesBody.Controls.Count > 0) 
+{ 
+Control child = pnlChangesBody.Controls[0]; 
+pnlChangesBody.Controls.RemoveAt(0); 
+child.Dispose(); 
+} 
+} 
+
+private void FillChangesPane() 
+{ 
+if (pnlChangesBody == null) 
+return; 
+
+Color cOperator = LegendColour("Operator changed", Color.FromArgb(255, 165, 0)); 
+Color cGroup = LegendColour("Group changed", Color.FromArgb(255, 182, 193)); 
+Color cNewModule = LegendColour("New module", Color.FromArgb(135, 206, 250)); 
+Color cNewClip = LegendColour("New clip", Color.FromArgb(173, 216, 230)); 
+Color cXAdded = LegendColour("X added", Color.FromArgb(144, 238, 144)); 
+Color cXRemoved = LegendColour("X removed", Color.FromArgb(255, 255, 0)); 
+
+List<ChangeEntry> entries = ReadChangeEntries(); 
+List<string> sentences = new List<string>(); 
+List<Color> squares = new List<Color>(); 
+
+int newOperators = 0; 
+int groupChanges = 0; 
+int operatorChanges = 0; 
+int newModules = 0; 
+int newClips = 0; 
+int removedX = 0; 
+int addedX = 0; 
+int sequenceChanges = 0; 
+
+for (int i = 0; i < entries.Count; i++) 
+{ 
+ChangeEntry e = entries[i]; 
+if (e.Tag == "[NEW OPERATOR]") 
+{ 
+newOperators++; 
+sentences.Add("New operator added: Operator " + PlainValue(e.NewValue)); 
+squares.Add(cOperator); 
+} 
+else if (e.Tag == "[OPERATOR UPDATED]") 
+{ 
+operatorChanges++; 
+sentences.Add(e.Clip + ": operator changed from " + PlainValue(e.OldValue) + " to " + PlainValue(e.NewValue)); 
+squares.Add(cOperator); 
+} 
+else if (e.Tag == "[GROUP UPDATED]") 
+{ 
+groupChanges++; 
+sentences.Add(e.Clip + ": group changed from " + PlainValue(e.OldValue) + " to " + PlainValue(e.NewValue)); 
+squares.Add(cGroup); 
+} 
+else if (e.Tag == "[NEW REFERENCE]") 
+{ 
+newModules++; 
+sentences.Add("New module added: " + PlainModule(e.Reference)); 
+squares.Add(cNewModule); 
+} 
+else if (e.Tag == "[NEW CLIP]") 
+{ 
+newClips++; 
+sentences.Add("New clip added: " + e.Clip); 
+squares.Add(cNewClip); 
+} 
+else if (e.Tag == "[NEW ASSIGNMENT]") 
+{ 
+addedX++; 
+sentences.Add(e.Clip + ": module " + PlainModule(e.Reference) + " added"); 
+squares.Add(cXAdded); 
+} 
+else if (e.Tag == "[ASSIGNMENT REMOVED]") 
+{ 
+removedX++; 
+sentences.Add(e.Clip + ": module " + PlainModule(e.Reference) + " removed"); 
+squares.Add(cXRemoved); 
+} 
+else if (e.Tag == "[SEQUENCE UPDATED]") 
+{ 
+sequenceChanges++; 
+sentences.Add("Sequence updated to match the Clip Matrix."); 
+squares.Add(Color.FromArgb(190, 190, 190)); 
+} 
+} 
+
+int total = newOperators + groupChanges + operatorChanges + newModules + newClips + removedX + addedX + sequenceChanges; 
+
+List<string> parts = new List<string>(); 
+if (newOperators > 0) 
+parts.Add(CountText(newOperators, "new operator", "new operators")); 
+if (groupChanges > 0) 
+parts.Add(CountText(groupChanges, "group change", "group changes")); 
+if (operatorChanges > 0) 
+parts.Add(CountText(operatorChanges, "operator change", "operator changes")); 
+if (newModules > 0) 
+parts.Add(CountText(newModules, "new module", "new modules")); 
+if (newClips > 0) 
+parts.Add(CountText(newClips, "new clip", "new clips")); 
+if (removedX > 0) 
+parts.Add(removedX + " removed"); 
+if (addedX > 0) 
+parts.Add(addedX + " added"); 
+if (sequenceChanges > 0) 
+parts.Add(CountText(sequenceChanges, "sequence change", "sequence changes")); 
+
+if (total == 0) 
+lblChangesSummary.Text = "No changes yet."; 
+else 
+lblChangesSummary.Text = total + (total == 1 ? " change: " : " changes: ") + string.Join(" \u00B7 ", parts.ToArray()); 
+
+pnlChangesBody.SuspendLayout(); 
+ClearChangesBody(); 
+
+int emptyWidth = pnlChangesBody.ClientSize.Width - 18; 
+if (emptyWidth < 80) 
+emptyWidth = 80; 
+
+if (sentences.Count == 0) 
+{ 
+Label empty = new Label(); 
+empty.AutoSize = false; 
+empty.Location = new Point(9, 8); 
+empty.Size = new Size(emptyWidth, 36); 
+empty.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+empty.ForeColor = Color.FromArgb(110, 110, 110); 
+empty.Text = "No changes yet. Import a Clip Matrix to see them here."; 
+pnlChangesBody.Controls.Add(empty); 
+pnlChangesBody.ResumeLayout(); 
+return; 
+} 
+
+int rowWidth = pnlChangesBody.ClientSize.Width - 40; 
+if (rowWidth < 80) 
+rowWidth = 80; 
+
+int y = 6; 
+for (int i = 0; i < sentences.Count; i++) 
+{ 
+Panel square = new Panel(); 
+square.BackColor = squares[i]; 
+square.BorderStyle = BorderStyle.FixedSingle; 
+square.Location = new Point(9, y + 3); 
+square.Size = new Size(9, 9); 
+pnlChangesBody.Controls.Add(square); 
+
+Label row = new Label(); 
+row.AutoSize = true; 
+row.MaximumSize = new Size(rowWidth, 0); 
+row.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+row.ForeColor = Color.FromArgb(40, 40, 40); 
+row.Location = new Point(24, y); 
+row.Text = sentences[i]; 
+pnlChangesBody.Controls.Add(row); 
+
+y += row.Height + 3; 
+} 
+pnlChangesBody.ResumeLayout(); 
+} 
+
+ private void checkBox1_CheckedChanged(object sender, EventArgs e)
+ {
+ ShowChangesPane(checkBox1.Checked);
+ }
 
         private void btn_ct_update_Click(
             object sender,
@@ -2134,7 +2579,7 @@ gbLegend.Controls.Add(name);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ErrorReporter.Show(this, ex);
             }
         }
 
@@ -2514,6 +2959,37 @@ gbLegend.Controls.Add(name);
 
 
 
+
+// GRID-SETTLE-V1 
+// A row taken from a DataTable that has been cleared and refilled is detached: 
+// touching any of its columns throws RowNotInTableException. FindLiveRow skips 
+// those, SettleGrid leaves the grid with a usable current row. 
+private static DataRow FindLiveRow(Dictionary<string, DataRow> rows, string key) 
+{ 
+DataRow row; 
+
+if (key != null && rows.TryGetValue(key, out row) && row.RowState != DataRowState.Detached) 
+{ 
+return row; 
+} 
+
+return null; 
+} 
+
+private void SettleGrid() 
+{ 
+if (dtgr.IsCurrentCellInEditMode) 
+{ 
+dtgr.CancelEdit(); 
+} 
+
+dtgr.EndEdit(); 
+
+if (dtgr.CurrentCell == null && dtgr.Rows.Count > 0 && dtgr.Columns.Count > 0) 
+{ 
+dtgr.CurrentCell = dtgr.Rows[0].Cells[0]; 
+} 
+} 
         private void CreateChangesReport()
         {
             string reportFile =
@@ -2739,4 +3215,154 @@ gbLegend.Controls.Add(name);
             return true;
         }
     }
+
+// ERROR-REPORT-V1 
+// One place that turns an exception into a sentence a user can act on, with the 
+// technical text behind a Details button and in a log file. 
+internal static class ErrorReporter 
+{ 
+public static void Show(IWin32Window owner, Exception ex) 
+{ 
+if (ex == null) 
+{ 
+return; 
+} 
+
+string friendly = Friendly(ex); 
+string technical = Technical(ex); 
+
+WriteLog(technical); 
+
+using (Form dialog = new Form()) 
+{ 
+dialog.Text = "Clip Generator"; 
+dialog.FormBorderStyle = FormBorderStyle.FixedDialog; 
+dialog.StartPosition = owner == null ? FormStartPosition.CenterScreen : FormStartPosition.CenterParent; 
+dialog.MinimizeBox = false; 
+dialog.MaximizeBox = false; 
+dialog.ShowIcon = false; 
+dialog.ClientSize = new System.Drawing.Size(580, 240); 
+dialog.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular); 
+
+Label mark = new Label(); 
+mark.Text = "!"; 
+mark.Font = new System.Drawing.Font("Segoe UI", 22F, System.Drawing.FontStyle.Bold); 
+mark.ForeColor = System.Drawing.Color.FromArgb(190, 60, 60); 
+mark.SetBounds(18, 14, 30, 40); 
+dialog.Controls.Add(mark); 
+
+Label message = new Label(); 
+message.Text = friendly; 
+message.SetBounds(58, 20, 500, 140); 
+dialog.Controls.Add(message); 
+
+Button details = new Button(); 
+details.Text = "Details"; 
+details.SetBounds(380, 192, 90, 30); 
+details.Click += delegate { ShowDetails(dialog, technical); }; 
+dialog.Controls.Add(details); 
+
+Button ok = new Button(); 
+ok.Text = "OK"; 
+ok.DialogResult = DialogResult.OK; 
+ok.SetBounds(476, 192, 86, 30); 
+dialog.Controls.Add(ok); 
+
+dialog.AcceptButton = ok; 
+dialog.CancelButton = ok; 
+dialog.ShowDialog(owner); 
+} 
+} 
+
+private static void ShowDetails(IWin32Window owner, string technical) 
+{ 
+using (Form details = new Form()) 
+{ 
+details.Text = "Technical details"; 
+details.StartPosition = FormStartPosition.CenterParent; 
+details.ClientSize = new System.Drawing.Size(660, 400); 
+details.MinimizeBox = false; 
+details.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular); 
+
+TextBox box = new TextBox(); 
+box.Multiline = true; 
+box.ReadOnly = true; 
+box.ScrollBars = ScrollBars.Both; 
+box.WordWrap = false; 
+box.Dock = DockStyle.Fill; 
+box.Text = technical; 
+box.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Regular); 
+details.Controls.Add(box); 
+
+Button copy = new Button(); 
+copy.Text = "Copy to clipboard"; 
+copy.Dock = DockStyle.Bottom; 
+copy.Height = 34; 
+copy.Click += delegate { Clipboard.SetText(technical); }; 
+details.Controls.Add(copy); 
+
+details.ShowDialog(owner); 
+} 
+} 
+
+private static string Friendly(Exception ex) 
+{ 
+if (ex is System.Data.RowNotInTableException || ex is System.Data.DataException) 
+{ 
+return "The data changed while the program was reading it, so this step stopped and nothing was saved." 
++ Environment.NewLine + Environment.NewLine 
++ "Open the Clip Program and the Clip Matrix again, then repeat the step."; 
+} 
+
+if (ex is System.UnauthorizedAccessException || ex is System.IO.IOException) 
+{ 
+return "A file could not be read or written, so this step stopped and nothing was saved." 
++ Environment.NewLine + Environment.NewLine 
++ "Close the file if it is open in Excel, check that you can open it yourself, then try again."; 
+} 
+
+if (ex is FormatException || ex is InvalidCastException || ex is OverflowException) 
+{ 
+return "A value in the file is not in the expected format, so this step stopped and nothing was saved." 
++ Environment.NewLine + Environment.NewLine 
++ "Check the Sequence, operator and group columns of the Clip Matrix, then try again."; 
+} 
+
+return "Something unexpected happened and this step stopped. Nothing was saved." 
++ Environment.NewLine + Environment.NewLine 
++ "Click Details to see the technical text. If it happens again, send that text to the test engineering team."; 
+} 
+
+private static string Technical(Exception ex) 
+{ 
+return "Clip Generator " + Application.ProductVersion 
++ Environment.NewLine + "Time : " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") 
++ Environment.NewLine + "Computer : " + Environment.MachineName 
++ Environment.NewLine + "User : " + Environment.UserName 
++ Environment.NewLine + Environment.NewLine 
++ ex.ToString(); 
+} 
+
+private static void WriteLog(string technical) 
+{ 
+try 
+{ 
+string folder = System.IO.Path.Combine( 
+Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), 
+"Clip Generator"); 
+
+System.IO.Directory.CreateDirectory(folder); 
+
+System.IO.File.AppendAllText( 
+System.IO.Path.Combine(folder, "errors.log"), 
+"----- " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " -----" 
++ Environment.NewLine + technical 
++ Environment.NewLine + Environment.NewLine); 
+} 
+catch 
+{ 
+// writing the log must never stop the message from being shown 
+} 
+} 
+} 
 }
