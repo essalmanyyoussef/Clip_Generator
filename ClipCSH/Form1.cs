@@ -494,7 +494,7 @@ namespace ClipCSH
                 foreach (var module in modules)
                 {
                     writer.WriteLine($"[Module{moduleIndex}]");
-                    writer.WriteLine($"Alias={module.Key}");
+                    writer.WriteLine($"Alias=*{module.Key}");
                     for (int i = 0; i < module.Value.Count; i++)
                     {
                         writer.WriteLine($"Clip{i + 1}={module.Value[i]}");

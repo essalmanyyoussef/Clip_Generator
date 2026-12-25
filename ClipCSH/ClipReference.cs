@@ -42,7 +42,6 @@ new List<string>();
         {
             InitializeComponent();
  ApplyCompactLook();
- BuildReferenceLegend();
         }
 
 // SLATE-PALETTE-V1 
@@ -265,6 +264,7 @@ gbLegend.Controls.Add(name);
                 ouvrir();
 
                 // Modules start from M -> index 12
+                ResetReferenceStates();
                 ListBox1.Items.Clear();
                 for (int k = ModulesStartIndex; k < dtgr.Columns.Count; k++)
                 {
@@ -447,7 +447,7 @@ gbLegend.Controls.Add(name);
                     moduleAlias = $"Module{m}";
 
                 file.WriteLine("[Module" + m + "]");
-                file.WriteLine("Alias=-" + moduleAlias);
+                file.WriteLine("Alias=*" + moduleAlias);
 
                 for (int r = 0; r < dtgr.Rows.Count; r++)
                 {
@@ -939,6 +939,7 @@ gbLegend.Controls.Add(name);
 
                 dtgr.DataSource = dt;
 
+                ResetReferenceStates();
                 ListBox1.Items.Clear();
 
                 foreach (var module in modules.Keys)
@@ -1729,6 +1730,7 @@ gbLegend.Controls.Add(name);
     DataTable excelTable)
         {
             //RichTextBox1.Clear();
+            ResetReferenceStates();
 
             int NewClipCount = 0;
             int NewReferenceCount = 0;
@@ -2071,26 +2073,7 @@ gbLegend.Controls.Add(name);
             // REFRESH OPERATORS
             //------------------------------------------------
 
-            ListBox2.Items.Clear();
-
-            HashSet<string> operatorList =
-                new HashSet<string>();
-
-            for (int r = 0; r < ctTable.Rows.Count; r++)
-            {
-                string op =
-                    ctTable.Rows[r]["operator"]
-                    .ToString()
-                    .Trim();
-
-                if (!string.IsNullOrEmpty(op))
-                    operatorList.Add(op);
-            }
-
-            foreach (string op in operatorList.OrderBy(x => x))
-            {
-                ListBox2.Items.Add(op);
-            }
+            RefreshOperators();
 
             reference = ListBox1.Items.Count;
 
@@ -2109,6 +2092,8 @@ gbLegend.Controls.Add(name);
     "Removed X      : " + RemovedXCount
     + Environment.NewLine +
     "=============================");
+
+            ShowReferenceStates();
         }
 
         private void RBUpdate_CheckedChanged(object sender, EventArgs e)
@@ -2849,7 +2834,7 @@ pnlChangesBody.ResumeLayout();
                             NormalizeModuleName(moduleAlias);
 
                         sw.WriteLine(
-                            "Alias=**" +
+                            (NewModules.Contains(moduleAlias) ? "Alias=*" : "Alias=**") +
                             cleanName);
                     }
                     else
@@ -3069,8 +3054,9 @@ dtgr.CurrentCell = dtgr.Rows[0].Cells[0];
             dtgr.Rows.Clear();
             dtgr.Columns.Clear();
 
+            ResetReferenceStates();
             ListBox1.Items.Clear();
-            ListBox2.Items.Clear();
+            RefreshOperators();
 
             RichTextBox1.Clear();
 
@@ -3371,42 +3357,40 @@ catch
 } 
 }
 
-// REF-COLOURS-V1 
-// The reference list at the right carries the state of each reference: unchanged, 
-// changed, or new. The table itself is not touched. 
+// REF-COLOURS-V2 
+// The reference list at the right carries the state of each reference. The legend sits 
+// above the list and only appears once the comparison has run; before that the list is 
+// exactly what it always was. The table itself is not touched. 
 namespace ClipCSH 
 { 
 public partial class ClipReference 
 { 
 private GroupBox gbReferences; 
+private bool referenceStatesShown; 
 
-private void BuildReferenceLegend() 
+private void BuildReferenceStates() 
 { 
-ListBox1.DrawMode = DrawMode.OwnerDrawFixed; 
-ListBox1.DrawItem -= new DrawItemEventHandler(ListBox1_DrawItem); 
-ListBox1.DrawItem += new DrawItemEventHandler(ListBox1_DrawItem); 
-
 if (gbReferences != null) 
 return; 
 
 gbReferences = new GroupBox(); 
 gbReferences.Name = "gbReferences"; 
 gbReferences.Text = "References"; 
-gbReferences.Location = new Point(825, 20); 
-gbReferences.Size = new Size(140, 72); 
+gbReferences.Size = new Size(107, 58); 
 gbReferences.BackColor = Color.FromArgb(250, 250, 250); 
 gbReferences.ForeColor = Color.FromArgb(55, 55, 55); 
 gbReferences.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular); 
+gbReferences.Anchor = AnchorStyles.Top | AnchorStyles.Right; 
+gbReferences.Visible = false; 
 
-AddReferenceRow(0, "Unchanged", ClipPalette.ReferenceUnchanged); 
-AddReferenceRow(1, "Changed", ClipPalette.ReferenceChanged); 
-AddReferenceRow(2, "New", ClipPalette.ReferenceNew); 
+AddReferenceLegendRow(0, "Unchanged", ClipPalette.ReferenceUnchanged); 
+AddReferenceLegendRow(1, "Changed", ClipPalette.ReferenceChanged); 
+AddReferenceLegendRow(2, "New", ClipPalette.ReferenceNew); 
 
 this.Controls.Add(gbReferences); 
-gbReferences.BringToFront(); 
 } 
 
-private void AddReferenceRow(int index, string caption, Color colour) 
+private void AddReferenceLegendRow(int index, string caption, Color colour) 
 { 
 Label swatch = new Label(); 
 swatch.Location = new Point(5, 17 + index * 13); 
@@ -3424,9 +3408,57 @@ name.Font = gbReferences.Font;
 gbReferences.Controls.Add(name); 
 } 
 
-// ** = was validated and changed, * = new and never validated, 
-// a single - is the old marker for the same thing as *, no marker = unchanged. 
-private static Color ReferenceStateColour(string alias) 
+// Called when the comparison has produced its result: the legend appears above 
+// the list, and the list makes room for it once. 
+private void ShowReferenceStates() 
+{ 
+BuildReferenceStates(); 
+
+if (!referenceStatesShown) 
+{ 
+ListBox1.Top = ListBox1.Top + 56; 
+ListBox1.Height = ListBox1.Height - 56; 
+referenceStatesShown = true; 
+} 
+
+gbReferences.Left = ListBox1.Left; 
+gbReferences.Width = ListBox1.Width; 
+gbReferences.Top = ListBox1.Top - 64; 
+gbReferences.Visible = true; 
+gbReferences.BringToFront(); 
+
+ListBox1.DrawMode = DrawMode.OwnerDrawFixed; 
+ListBox1.DrawItem -= new DrawItemEventHandler(ListBox1_DrawItem); 
+ListBox1.DrawItem += new DrawItemEventHandler(ListBox1_DrawItem); 
+ListBox1.Invalidate(); 
+} 
+
+// Called when a new .ct, a new matrix, or another mode is loaded: back to the 
+// plain list, as it is today. 
+private void ResetReferenceStates() 
+{ 
+if (referenceStatesShown) 
+{ 
+ListBox1.Top = ListBox1.Top - 56; 
+ListBox1.Height = ListBox1.Height + 56; 
+referenceStatesShown = false; 
+} 
+
+if (gbReferences != null) 
+gbReferences.Visible = false; 
+
+if (ListBox1.DrawMode != DrawMode.Normal) 
+{ 
+ListBox1.DrawItem -= new DrawItemEventHandler(ListBox1_DrawItem); 
+ListBox1.DrawMode = DrawMode.Normal; 
+ListBox1.Invalidate(); 
+} 
+} 
+
+// ** = was validated and changed, * = new and never validated, a single - is the 
+// old marker for the same thing as *, no marker = unchanged. A line that carries no 
+// marker at all is read from what the comparison just worked out. 
+private Color ReferenceStateColour(string alias) 
 { 
 string text = (alias ?? "").Trim(); 
 
@@ -3436,10 +3468,32 @@ return ClipPalette.ReferenceChanged;
 if (text.StartsWith("*")) 
 return ClipPalette.ReferenceNew; 
 
-if (text.StartsWith("-")) 
+if (ContainsModule(NewModules, text)) 
 return ClipPalette.ReferenceNew; 
 
+if (ContainsModule(ModifiedModules, text)) 
+return ClipPalette.ReferenceChanged; 
+
 return ClipPalette.ReferenceUnchanged; 
+} 
+
+private bool ContainsModule(HashSet<string> modules, string name) 
+{ 
+if (modules == null || modules.Count == 0 || string.IsNullOrEmpty(name)) 
+return false; 
+
+if (modules.Contains(name)) 
+return true; 
+
+string key = NormalizeModuleName(name); 
+
+foreach (string module in modules) 
+{ 
+if (NormalizeModuleName(module) == key) 
+return true; 
+} 
+
+return false; 
 } 
 
 private void ListBox1_DrawItem(object sender, DrawItemEventArgs e) 
@@ -3448,10 +3502,10 @@ if (e.Index < 0)
 return; 
 
 string text = Convert.ToString(ListBox1.Items[e.Index]); 
+Color state = ReferenceStateColour(text); 
 
 bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected; 
-Color back = selected ? SystemColors.Highlight : ListBox1.BackColor; 
-Color fore = selected ? SystemColors.HighlightText : ReferenceStateColour(text); 
+Color back = selected ? ControlPaint.Dark(state, 0.25f) : state; 
 
 using (SolidBrush fill = new SolidBrush(back)) 
 { 
@@ -3463,11 +3517,47 @@ e.Graphics,
 text, 
 ListBox1.Font, 
 e.Bounds, 
-fore, 
+Color.White, 
 TextFormatFlags.Left | TextFormatFlags.VerticalCenter); 
 
 if ((e.State & DrawItemState.Focus) == DrawItemState.Focus) 
 e.DrawFocusRectangle(); 
+} 
+} 
+}
+
+// OPERATOR-COUNT-V1 
+// The operator box next to Generate CT File shows how many operators the grid holds. 
+// It is rebuilt from the grid itself, so the number cannot be left behind by a comparison. 
+namespace ClipCSH 
+{ 
+public partial class ClipReference 
+{ 
+private void RefreshOperators() 
+{ 
+HashSet<string> operators = new HashSet<string>(); 
+
+DataTable table = dtgr.DataSource as DataTable; 
+
+if (table != null && table.Columns.Contains("operator")) 
+{ 
+foreach (DataRow row in table.Rows) 
+{ 
+string op = Convert.ToString(row["operator"]).Trim(); 
+
+if (!string.IsNullOrEmpty(op)) 
+operators.Add(op); 
+} 
+} 
+
+ListBox2.Items.Clear(); 
+
+foreach (string op in operators.OrderBy(x => x)) 
+{ 
+ListBox2.Items.Add(op); 
+} 
+
+txtMatrix.Text = ListBox2.Items.Count.ToString(); 
 } 
 } 
 } 
